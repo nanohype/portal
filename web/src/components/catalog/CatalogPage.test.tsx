@@ -19,7 +19,9 @@ const LISTS: Record<string, unknown[]> = {
   '/tenants': [{ id: 't1', name: 'acme-agents', phase: 'Ready', cluster_id: 'c1' }],
   '/pipelines': [{ id: 'p1', name: 'app-rollout', description: 'Rollout across envs' }],
   '/clusters': [{ id: 'c1', name: 'hub-eks', connection_status: 'connected', region: 'us-west-2' }],
-  '/accounts': [{ id: 'a1', name: 'sandbox', aws_account_id: '444444444444', default_region: 'eu-west-1' }],
+  '/accounts': [
+    { id: 'a1', name: 'sandbox', aws_account_id: '444444444444', default_region: 'eu-west-1' },
+  ],
 };
 
 beforeEach(() => {
