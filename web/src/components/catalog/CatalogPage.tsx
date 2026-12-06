@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/api/client';
 import { useAuth } from '@/hooks/useAuth';
-import type { Workspace, Tenant, Pipeline, Cluster, Account } from '@/api/models';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -86,7 +85,7 @@ export function CatalogPage() {
     queryFn: async () => {
       const { data, error } = await api.GET('/pipelines');
       if (error) throw error;
-      return data!;
+      return data?.data ?? [];
     },
   });
 
@@ -122,7 +121,7 @@ export function CatalogPage() {
   // query data so reflows stay cheap.
   const entries: CatalogEntry[] = useMemo(() => {
     const out: CatalogEntry[] = [];
-    for (const w of (workspaces.data ?? []) as Workspace[]) {
+    for (const w of workspaces.data ?? []) {
       out.push({
         id: `workspace:${w.id}`,
         kind: 'workspace',
@@ -133,7 +132,7 @@ export function CatalogPage() {
         updatedAt: w.updated_at,
       });
     }
-    for (const t of (tenants.data ?? []) as Tenant[]) {
+    for (const t of tenants.data ?? []) {
       const phase = t.phase || 'unknown';
       out.push({
         id: `tenant:${t.id}`,
@@ -147,7 +146,7 @@ export function CatalogPage() {
         updatedAt: t.last_observed_at,
       });
     }
-    for (const p of (pipelines.data ?? []) as Pipeline[]) {
+    for (const p of pipelines.data ?? []) {
       out.push({
         id: `pipeline:${p.id}`,
         kind: 'pipeline',
@@ -157,7 +156,7 @@ export function CatalogPage() {
         updatedAt: p.updated_at,
       });
     }
-    for (const c of (clusters.data ?? []) as Cluster[]) {
+    for (const c of clusters.data ?? []) {
       out.push({
         id: `cluster:${c.id}`,
         kind: 'cluster',
@@ -176,7 +175,7 @@ export function CatalogPage() {
         updatedAt: c.updated_at,
       });
     }
-    for (const a of (accounts.data ?? []) as Account[]) {
+    for (const a of accounts.data ?? []) {
       out.push({
         id: `account:${a.id}`,
         kind: 'account',
