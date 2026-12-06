@@ -44,12 +44,15 @@ self-hosted next to the substrate it operates.
 
 ## The four surfaces
 
-Portal has one domain model and four surfaces on top of it.
+Portal has one domain model and four surfaces on top of it. The screenshots use
+the demo dataset that `task seed:demo` loads.
 
 ### 1. Infrastructure execution
 
 Workspaces are the unit of OpenTofu work: a VCS source or an uploaded archive, a
 working directory, a tofu version, and variables.
+
+![The workspaces list, with each workspace's environment, last run status and approval gate](images/workspaces.png)
 
 - **Plan, approve, apply.** A run moves `pending → planning → planned`, then
   applies automatically, waits at `awaiting_approval`, or stops at `planned`. The
@@ -81,7 +84,12 @@ working directory, a tofu version, and variables.
 - **Push to plan.** A GitHub `push` webhook (HMAC-verified) plans every matching,
   unlocked workspace with VCS triggers on.
 
+![The eks-gitops-prereqs pipeline: four landing-zone workspaces run in order, network to addons](images/pipeline.png)
+
 ### 2. Fleet
+
+![The fleet overview: cluster count, health, Kubernetes versions and environments, with what needs attention called out](images/fleet.png)
+
 
 - **AWS accounts.** Stored assume-role credentials are the base for cross-account
   operations.
@@ -104,7 +112,14 @@ working directory, a tofu version, and variables.
 - **One operations feed.** `/ops` merges cluster vends and tenant deploys into a
   single activity stream, newest first.
 
+![Clusters with their connection, ArgoCD and EKS health, above the recent vend and teardown orders](images/clusters.png)
+
+![The operations feed: vends, teardowns and tenant deploys in one stream, with the failing tofu error shown inline](images/operations.png)
+
 ### 3. Tenant management
+
+![Tenants grouped by the cluster they run on, with each one's observed phase](images/tenants.png)
+
 
 - **Inventory from the cluster.** A per-cluster watcher walks the
   `platform.nanohype.dev` Tenant CRDs and reconciles a database inventory, so the
@@ -119,6 +134,8 @@ working directory, a tofu version, and variables.
   intersection, datastore-kind narrowing, required compliance flags), so a cap is
   a rule, not a suggestion in the UI.
 
+![The new-tenant form: template, cluster, persona, budget, compliance, datastores and identity capabilities](images/tenant-create.png)
+
 ### 4. Access control
 
 - **Four roles:** `owner > admin > operator > viewer`. The role is read from the
@@ -131,6 +148,8 @@ working directory, a tofu version, and variables.
 - **One catalog.** `/catalog` puts every workspace, pipeline, account, cluster and
   tenant a user can see into one searchable, filterable grid, and `⌘K` / `Ctrl+K`
   opens a command palette from anywhere.
+
+![The catalog: every workspace, tenant, pipeline, cluster and account the user can see, in one grid](images/catalog.png)
 
 ## How it stays honest
 

@@ -8,6 +8,10 @@ hand-written manifests and `kubectl`.
 **New here? Start with the [overview](docs/overview.md)**, which covers the
 problem, the benefits, and a tour of every surface.
 
+![A tour of portal: the fleet overview, the operations feed, clusters, tenants and the catalog](docs/images/tour.gif)
+
+<sub>Screens use the demo dataset from `task seed:demo`.</sub>
+
 ## Why portal
 
 - **Plans and applies off laptops.** Runs execute on the worker or in ephemeral
