@@ -3,7 +3,7 @@
   "upstream": {
     "repository": "nanohype/eks-agent-platform",
     "path": "operators/config/crd/bases",
-    "ref": "8db4eb8076c6e03bcceb256e1d0f0e5fb13a8556"
+    "ref": "0af71e9288ebc4d4f1d4b846e8ee0cca04b4df82"
   },
   "generator": "controller-gen v0.21.0",
   "files": [
@@ -13,7 +13,7 @@
     },
     {
       "file": "platform.nanohype.dev_platforms.yaml",
-      "sha256": "3ebe2ae3f2d5eed8da380f1d6ae308415c378cde6ad64f3d397dd4ee9b9150f7"
+      "sha256": "21ff6ebff5a55f5eb90df4c38e8083364a71ecd1d9b0dc5116277c9b02a6da44"
     },
     {
       "file": "platform.nanohype.dev_tenants.yaml",

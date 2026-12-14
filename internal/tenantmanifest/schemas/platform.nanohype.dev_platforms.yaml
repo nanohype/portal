@@ -675,14 +675,16 @@ spec:
                       tenant's own <platform>/<env>/ prefix in Secrets Manager (e.g.
                       "grafana/oncall-webhook-hmac"). The controller grants
                       secretsmanager:GetSecretValue/DescribeSecret on exactly those secrets in
-                      the tenant-secrets inline policy — no prefix wildcard. Secret material
-                      projected into the pod by the chart's ExternalSecret is resolved by the
-                      External Secrets controller's own identity and needs no entry here.
-                      Leaving this empty means the tenant role holds no grant on any *application*
-                      secret. It is not the whole Secrets Manager story: a relational datastore
-                      separately grants read on the one RDS-managed master secret its own Aurora
-                      cluster owns, resolved from the ARN the tenant-substrate component publishes
-                      — never a prefix, since every Aurora master secret in the account shares one.
+                      the tenant-secrets inline policy — no prefix wildcard. This is how a
+                      tenant's pods read its own application secrets: from operator 0.8.2 its
+                      Applications may write no External Secrets kind, since each reaches
+                      Secrets Manager with the External Secrets controller's own identity.
+                      Leaving this empty means the tenant role holds no grant on any
+                      *application* secret. It is not the whole Secrets Manager story: a
+                      relational datastore separately grants read on the one RDS-managed master
+                      secret its own Aurora cluster owns, resolved from the ARN the
+                      tenant-substrate component publishes — never a prefix, since every Aurora
+                      master secret in the account shares one.
                     items:
                       maxLength: 256
                       pattern: ^[A-Za-z0-9][A-Za-z0-9/_+=.@-]*$
@@ -925,6 +927,41 @@ spec:
                   identity whether or not the eval runtime is still configured. Empty until
                   a reconcile holds the role.
                 type: string
+              gatewayPodIdentity:
+                description: |-
+                  GatewayPodIdentity reports the second association the operator creates
+                  for this tenant's role: the one binding the ModelGateway's Envoy
+                  ServiceAccount, <platform>-gateway in the tenant namespace, to
+                  status.iamRoleArn. Envoy Gateway creates and owns that ServiceAccount — it
+                  refuses to run a gateway under one it does not own — so the gateway cannot
+                  share tenant-runtime, and this binding is what keeps it invoking Bedrock as
+                  the tenant. The ModelGateway reconciler renders no gateway until this is
+                  set on a cluster that reports status.podIdentity, so an Envoy pod is never
+                  admitted before its credentials exist. Same lifecycle as podIdentity.
+                properties:
+                  clusterName:
+                    description: |-
+                      ClusterName is the EKS cluster the association lives on. Associations are
+                      cluster-scoped resources, so this is required to look one up.
+                    type: string
+                  namespace:
+                    description: |-
+                      Namespace is the host namespace the association targets — the tenant
+                      namespace on both isolation tiers.
+                    type: string
+                  roleArn:
+                    description: |-
+                      RoleArn is the role the association vends. Always equal to
+                      status.iamRoleArn at the moment it was written; reported separately so a
+                      reader can tell a stale binding from a current one.
+                    type: string
+                  serviceAccount:
+                    description: |-
+                      ServiceAccount is the host ServiceAccount name the association targets:
+                      tenant-runtime under namespace isolation, the vcluster-translated host
+                      name under vcluster isolation.
+                    type: string
+                type: object
               iamRoleArn:
                 description: |-
                   IamRoleArn is the per-Platform tenant role created by the controller.
